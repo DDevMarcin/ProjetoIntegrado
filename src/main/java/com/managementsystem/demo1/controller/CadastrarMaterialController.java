@@ -16,7 +16,7 @@ public class CadastrarMaterialController {
 
     // ── Campos do formulário ───────────────────────────────────────────────
     @FXML private TextField campoNome;
-    @FXML private TextField campoTipo;       // usado como "tipo/categoria", mapeado para cor por enquanto
+    @FXML private ComboBox<String> campoTipo;       // usado como "tipo/categoria", mapeado para cor por enquanto
     @FXML private TextField campoCor;
     @FXML private TextField campoQuantidade;
     @FXML private TextField campoUnidade;
@@ -44,15 +44,47 @@ public class CadastrarMaterialController {
 
     @FXML
     public void initialize() {
+        configurarTiposMaterial();
         configurarPreviewAoVivo();
+    }
+
+        private void configurarTiposMaterial() {
+        campoTipo.setItems(javafx.collections.FXCollections.observableArrayList(
+                "Miçanga (g)",
+                "Vela (unidade)",
+                "Linha (m)",
+                "Medalha/Brasão (unidade)",
+                "Resina (g)"
+        ));
+
+        campoTipo.valueProperty().addListener((obs, antigo, tipo) -> {
+            if (tipo == null) {
+                campoUnidade.clear();
+                previewTipoBadge.setText("—");  
+                atualizarPreviewEstoque();
+                return;
+            }
+
+            String unidade = switch (tipo) {
+                case "Miçanga (g)", "Resina (g)" -> "g";
+                case "Vela (unidade)",
+                    "Medalha/Brasão (unidade)" -> "un";
+                case "Linha (m)" -> "m";
+                default -> "";
+            };
+
+            campoUnidade.setText(unidade);
+            previewTipoBadge.setText(tipo);
+            atualizarPreviewEstoque();
+        });
     }
 
     private void configurarPreviewAoVivo() {
         campoNome.textProperty().addListener((o, a, v) ->
                 previewNome.setText(v.isBlank() ? "Nome do material" : v));
 
-        campoTipo.textProperty().addListener((o, a, v) ->
-                previewTipoBadge.setText(v.isBlank() ? "—" : v));
+        campoTipo.valueProperty().addListener((o, a, v) ->
+            previewTipoBadge.setText(v == null ? "—" : v));
 
         campoCor.textProperty().addListener((o, a, v) ->
                 previewCor.setText(v.isBlank() ? "—" : v));
@@ -88,12 +120,12 @@ public class CadastrarMaterialController {
     @FXML
     public void salvar() {
         String nome  = campoNome.getText().trim();
-        String tipo  = campoTipo.getText().trim();
+        String tipo  = campoTipo.getValue();
         String cor   = campoCor.getText().trim();
         String unid  = campoUnidade.getText().trim();
 
         if (nome.isBlank())  { setStatus("Informe o nome do material.", true); return; }
-        if (tipo.isBlank())  { setStatus("Informe o tipo do material.", true); return; }
+        if (tipo == null || tipo.isBlank())  { setStatus("Informe o tipo do material.", true); return; }
         if (unid.isBlank())  { setStatus("Informe a unidade de medida.", true); return; }
 
         BigDecimal preco;
@@ -151,7 +183,7 @@ public class CadastrarMaterialController {
     @FXML
     public void limpar() {
         campoNome.clear();
-        campoTipo.clear();
+        campoTipo.setValue(null);
         campoCor.clear();
         campoQuantidade.clear();
         campoUnidade.clear();

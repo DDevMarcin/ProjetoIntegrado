@@ -62,10 +62,16 @@
 
                         <!-- Código -->
                         <VBox spacing="6">
-                            <Label styleClass="form-label-required" text="Código do Produto *"/>
+                            <Label styleClass="form-label-required" text="Código do Produto"/>
+
                             <TextField fx:id="campoCodigo"
-                                       promptText="Ex.: TP-001"
-                                       styleClass="form-field"/>
+                                    promptText="Gerado automaticamente"
+                                    disable="true"
+                                    styleClass="form-field"/>
+
+                            <CheckBox fx:id="checkCodigoManual"
+                                    text="Definir código manualmente"
+                                    onAction="#alternarCodigoManual"/>
                         </VBox>
 
                         <!-- Nome -->

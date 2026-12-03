@@ -151,6 +151,17 @@
                                     styleClass="btn-editar"/>
                         </HBox>
 
+                        <Button text="+ Adicionar 1 unidade ao estoque"
+                        onAction="#adicionarUnidadeEstoque"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #D31946;
+                            -fx-text-fill: white;
+                            -fx-font-size: 15px;
+                            -fx-font-weight: bold;
+                            -fx-background-radius: 20;
+                            -fx-padding: 12 16;
+                            -fx-cursor: hand;"/>
+
                     </VBox>
                 </content>
             </ScrollPane>

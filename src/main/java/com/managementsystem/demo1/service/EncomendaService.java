@@ -114,56 +114,101 @@ public class EncomendaService {
         item.setPrazoProducaoDias(input.prazoProducaoDias());
         item.setValorManual(input.valorManual());
         item.setIdProduto(input.idProduto());
-        item.setQuantidadeProduto(input.quantidadeProduto());
 
-        // Caso seja produto PRÉ-PRONTO, dá baixa no estoque do produto
-        if (input.idProduto() != null && produtoRepository != null) {
-            int qtdSolicitada = (input.quantidadeProduto() != null && input.quantidadeProduto() > 0)
-                    ? input.quantidadeProduto() : 1;
+        item.setQuantidadeProduto(
+                input.idProduto() == null
+                        ? 0
+                        : (input.quantidadeProduto() != null
+                            && input.quantidadeProduto() > 0
+                            ? input.quantidadeProduto()
+                            : 1)
+        );
+
+                // Materiais e valor do item
+        List<ItemMaterialInput> materiais = input.materiais();
+        BigDecimal valor = BigDecimal.ZERO;
+
+        // Produto personalizado precisa ter pelo menos um material
+        if (input.idProduto() == null &&
+                (materiais == null || materiais.isEmpty())) {
+            throw new IllegalArgumentException(
+                    "O item personalizado \"" + input.nome().trim()
+                            + "\" precisa ter ao menos um material."
+            );
+        }
+
+        // Produto personalizado: preço manual obrigatório
+        if (input.idProduto() == null) {
+            if (!input.valorManual()
+                    || input.valorInformado() == null
+                    || input.valorInformado().signum() <= 0) {
+                throw new IllegalArgumentException(
+                        "Informe um valor de venda válido para o item personalizado."
+                );
+            }
+
+            valor = input.valorInformado();
+
+        } else {
+            // Produto pré-pronto: mantém o preço cadastrado e baixa o estoque
+            if (produtoRepository == null) {
+                throw new IllegalStateException("Repositório de produtos não disponível.");
+            }
 
             Produto produto = produtoRepository.findById(input.idProduto())
-                    .orElseThrow(() -> new NoSuchElementException("Produto pré-pronto não encontrado: id " + input.idProduto()));
+                    .orElseThrow(() -> new NoSuchElementException(
+                            "Produto pré-pronto não encontrado: id " + input.idProduto()
+                    ));
 
-            int estoqueAtual = produto.getQuantidadeEstoque() != null ? produto.getQuantidadeEstoque() : 0;
-            if (estoqueAtual < qtdSolicitada) {
+            int quantidade = (input.quantidadeProduto() != null
+                    && input.quantidadeProduto() > 0)
+                    ? input.quantidadeProduto()
+                    : 1;
+
+            int estoqueAtual = produto.getQuantidadeEstoque() != null
+                    ? produto.getQuantidadeEstoque()
+                    : 0;
+
+            if (estoqueAtual < quantidade) {
                 throw new IllegalArgumentException(
-                        "Estoque insuficiente para o produto \"" + produto.getNome() + "\". Disponível: " + estoqueAtual);
+                        "Estoque insuficiente para o produto \"" + produto.getNome()
+                                + "\". Disponível: " + estoqueAtual
+                );
             }
 
-            produto.setQuantidadeEstoque(estoqueAtual - qtdSolicitada);
+            produto.setQuantidadeEstoque(estoqueAtual - quantidade);
             produtoRepository.save(produto);
+
+            valor = produto.getValor().multiply(BigDecimal.valueOf(quantidade));
         }
 
-        BigDecimal valor = BigDecimal.ZERO;
-        List<ItemMaterialInput> materiais = input.materiais();
-
-        if (input.valorManual()) {
-            if (input.valorInformado() == null || input.valorInformado().signum() <= 0) {
-                throw new IllegalArgumentException("Informe um valor válido para o item \"" + input.nome().trim() + "\".");
-            }
-            valor = input.valorInformado();
-        } else if (materiais == null || materiais.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "O item \"" + input.nome().trim() + "\" precisa de ao menos um material, ou de valor manual.");
-        }
-
+        // Processa os materiais e dá baixa no estoque
         if (materiais != null) {
             Set<Long> vistos = new HashSet<>();
+
             for (ItemMaterialInput m : materiais) {
                 if (m == null || m.idMaterial() == null) {
                     throw new IllegalArgumentException("ID do material é obrigatório.");
                 }
+
                 if (!vistos.add(m.idMaterial())) {
-                    throw new IllegalArgumentException("Material repetido no item: id " + m.idMaterial());
+                    throw new IllegalArgumentException(
+                            "Material repetido no item: id " + m.idMaterial()
+                    );
                 }
-                if (m.quantidadeUtilizada() == null || m.quantidadeUtilizada().signum() <= 0) {
-                    throw new IllegalArgumentException("Quantidade utilizada deve ser maior que zero.");
+
+                if (m.quantidadeUtilizada() == null
+                        || m.quantidadeUtilizada().signum() <= 0) {
+                    throw new IllegalArgumentException(
+                            "Quantidade utilizada deve ser maior que zero."
+                    );
                 }
 
                 Material material = materialRepository.findById(m.idMaterial())
-                        .orElseThrow(() -> new NoSuchElementException("Material não encontrado: id " + m.idMaterial()));
+                        .orElseThrow(() -> new NoSuchElementException(
+                                "Material não encontrado: id " + m.idMaterial()
+                        ));
 
-                // Dá baixa no estoque e registra movimentação de SAIDA
                 if (materialService != null) {
                     materialService.registrarMovimentacao(
                             material.getIdMaterial(),
@@ -174,24 +219,31 @@ public class EncomendaService {
                     );
                 } else {
                     BigDecimal saldoAtual = material.getQuantidadeEstoque() != null
-                            ? material.getQuantidadeEstoque() : BigDecimal.ZERO;
+                            ? material.getQuantidadeEstoque()
+                            : BigDecimal.ZERO;
+
                     if (saldoAtual.compareTo(m.quantidadeUtilizada()) < 0) {
                         throw new IllegalArgumentException(
-                                "Saldo insuficiente em estoque para o material: " + material.getNome());
+                                "Saldo insuficiente em estoque para o material: "
+                                        + material.getNome()
+                        );
                     }
-                    material.setQuantidadeEstoque(saldoAtual.subtract(m.quantidadeUtilizada()));
+
+                    material.setQuantidadeEstoque(
+                            saldoAtual.subtract(m.quantidadeUtilizada())
+                    );
                     materialRepository.save(material);
                 }
 
-                item.adicionarMaterial(new ItemEncomendaMaterial(material, m.quantidadeUtilizada()));
-                if (!input.valorManual()) {
-                    valor = valor.add(material.getPrecoUnidade().multiply(m.quantidadeUtilizada()));
-                }
+                item.adicionarMaterial(
+                        new ItemEncomendaMaterial(material, m.quantidadeUtilizada())
+                );
             }
         }
 
         item.setValor(valor.setScale(2, RoundingMode.HALF_UP));
         return item;
+
     }
 
     @Transactional

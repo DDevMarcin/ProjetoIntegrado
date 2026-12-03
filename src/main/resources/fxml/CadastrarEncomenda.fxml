@@ -117,31 +117,53 @@
                                           prefRowCount="2" wrapText="true" styleClass="form-field"/>
                             </VBox>
 
-                            <VBox spacing="10">
-                                <Label text="Valor do item"
-                                       style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #D31946;"/>
-                                <HBox spacing="24">
-                                    <RadioButton fx:id="rbPrecoMateriais" text="Calcular pelos materiais" styleClass="form-radio"/>
-                                    <RadioButton fx:id="rbPrecoManual" text="Informar valor" styleClass="form-radio"/>
-                                </HBox>
-                                <VBox spacing="6">
-                                    <Label styleClass="form-label" text="Valor do item (R$)"/>
-                                    <TextField fx:id="campoValorManual" promptText="Ex.: 45,00"
-                                               prefWidth="160" styleClass="form-field"/>
-                                </VBox>
+                            <VBox fx:id="secaoMateriais" spacing="10">
+                            <Label text="Materiais utilizados *"
+                                style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #D31946;"/>
+
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <ComboBox fx:id="comboMaterial"
+                                        promptText="Selecione o material"
+                                        prefWidth="260"
+                                        styleClass="form-field"/>
+
+                                <TextField fx:id="campoQtdMaterial"
+                                        promptText="Qtd."
+                                        prefWidth="80"
+                                        styleClass="form-field"/>
+
+                                <Button text="+ Adicionar"
+                                        onAction="#adicionarMaterial"
+                                        styleClass="btn-adicionar"/>
+                            </HBox>
+
+                            <FlowPane fx:id="listaMateriais"
+                                    hgap="8"
+                                    vgap="8"
+                                    style="-fx-padding: 4 0 0 0;"/>
+                        </VBox>
+
+                        <!-- Preço manual e custo dos materiais -->
+                        <HBox spacing="16" alignment="CENTER_LEFT">
+                            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                <Label styleClass="form-label-required"
+                                    text="Valor de venda do item (R$) *"/>
+
+                                <TextField fx:id="campoValorManual"
+                                        promptText="Ex.: 45,00"
+                                        styleClass="form-field"/>
                             </VBox>
 
-                            <VBox fx:id="secaoMateriais" spacing="10">
-                                <Label text="Materiais do item"
-                                       style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #D31946;"/>
-                                <HBox spacing="8" alignment="CENTER_LEFT">
-                                    <ComboBox fx:id="comboMaterial" promptText="Selecione o material"
-                                              prefWidth="260" styleClass="form-field"/>
-                                    <TextField fx:id="campoQtdMaterial" promptText="Qtd." prefWidth="80" styleClass="form-field"/>
-                                    <Button text="+ Adicionar" onAction="#adicionarMaterial" styleClass="btn-adicionar"/>
-                                </HBox>
-                                <FlowPane fx:id="listaMateriais" hgap="8" vgap="8" style="-fx-padding: 4 0 0 0;"/>
+                            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                <Label text="Custo dos materiais"
+                                    style="-fx-font-size: 13px; -fx-text-fill: #666;"/>
+
+                                <Label fx:id="labelCustoMateriais"
+                                    text="R$ 0,00"
+                                    wrapText="true"
+                                    style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #8F031E;"/>
                             </VBox>
+                        </HBox>
                         </VBox>
 
                         <Label fx:id="labelValorItem" text="Valor do item: R$ —"

@@ -37,20 +37,49 @@ public class ProdutoService {
      *                            (a artesã ainda pode registrar materiais usados, mesmo
      *                            definindo o preço na mão).
      */
+
+    @Transactional 
+    public String gerarProximoCodigo() {
+        int sequencia = produtoRepository.findAll().stream()
+                .map(Produto::getCodigo)
+                .filter(c -> c != null && c.matches("\\d+"))
+                .mapToInt(Integer::parseInt)
+                .max()
+                .orElse(0) + 1;
+
+        String codigo;
+
+        do {
+            codigo = String.format("%02d", sequencia++);
+        } while (produtoRepository.existsByCodigo(codigo));
+
+        return codigo;
+    }
+
+
+
     @Transactional
     public Produto cadastrarComMateriais(String codigo, String nome, String descricao, TipoProduto tipo,
                                          Integer quantidadeEstoque, Integer prazoProducaoDias,
                                          String observacoes, boolean calcularManualmente,
                                          BigDecimal valorManual, List<ItemMaterialInput> itensMaterial) {
 
-        String codigoTrim = validarCodigoObrigatorio(codigo);
+        String codigoTrim;
+
+       if (codigo == null || codigo.isBlank()) {
+        codigoTrim = gerarProximoCodigo();
+    } else {
+        codigoTrim = validarCodigoObrigatorio(codigo);
+    }
 
         // Verifica se o código já está em uso
-        produtoRepository.findByCodigo(codigoTrim).ifPresent(existente -> {
+        if (produtoRepository.existsByCodigo(codigoTrim)) {
+            Produto existente = produtoRepository.findByCodigo(codigoTrim).orElseThrow();
+
             throw new IllegalArgumentException(
                 "O código \"" + codigoTrim + "\" já pertence ao produto \"" + existente.getNome() + "\"."
             );
-        });
+        }
 
         String nomeTrim = validarNomeObrigatorio(nome);
         if (existeProdutoComMesmoNome(nomeTrim)) {
@@ -211,6 +240,25 @@ public class ProdutoService {
             produto.setPrazoProducaoDias(prazoProducaoDias);
             produto.setObservacoes(observacoesTrim);
         }
+
+        return produtoRepository.save(produto);
+    }
+
+@Transactional
+    public Produto adicionarUmaUnidadeEstoque(Long id) {
+        Produto produto = buscarPorId(id);
+
+        if (produto.getTipo() != TipoProduto.PRE_PRONTO) {
+            throw new IllegalArgumentException(
+                "Este produto não possui estoque."
+            );
+        }
+
+        int quantidade = produto.getQuantidadeEstoque() != null
+                ? produto.getQuantidadeEstoque()
+                : 0;
+
+        produto.setQuantidadeEstoque(quantidade + 1);
 
         return produtoRepository.save(produto);
     }

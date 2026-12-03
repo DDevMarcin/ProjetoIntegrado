@@ -26,6 +26,7 @@ public class CadastrarProdutoUnificadoController {
 
     // ── Campos ─────────────────────────────────────────────────────────────
     @FXML private TextField  campoCodigo;
+    @FXML private CheckBox   checkCodigoManual;
     @FXML private TextField  campoNome;
     @FXML private TextArea   campoDescricao;
     @FXML private VBox       secaoPrePronto;
@@ -76,6 +77,26 @@ public class CadastrarProdutoUnificadoController {
         configurarTogglePreco();
         carregarMateriais();
         configurarPreviewAoVivo();
+
+        campoCodigo.setDisable(true);
+        campoCodigo.setPromptText("Gerado automaticamente");
+
+        atualizarPreviewCodigo();
+    }
+
+    @FXML
+    public void alternarCodigoManual() {
+        boolean manual = checkCodigoManual.isSelected();
+
+        campoCodigo.setDisable(!manual);
+
+        if (manual) {
+            campoCodigo.setPromptText("Digite o código");
+        } else {
+            campoCodigo.clear();
+            campoCodigo.setPromptText("Gerado automaticamente");
+        }
+        atualizarPreviewCodigo();
     }
 
     private void configurarTogglePreco() {
@@ -106,13 +127,21 @@ public class CadastrarProdutoUnificadoController {
     private void configurarPreviewAoVivo() {
         campoNome.textProperty().addListener((o, a, v) ->
                 previewNome.setText(v.isBlank() ? "Nome do produto" : v));
-        campoCodigo.textProperty().addListener((o, a, v) ->
-                previewCodigo.setText(v.isBlank() ? "—" : v));
+        campoCodigo.textProperty().addListener((o, a, v) -> atualizarPreviewCodigo());
         campoDescricao.textProperty().addListener((o, a, v) ->
                 previewDescricao.setText(v.isBlank() ? "Sem descricao." : v));
         campoQuantidade.textProperty().addListener((o, a, v) ->
                 previewQuantidade.setText(v.isBlank() ? "—" : v + " unidades"));
         campoValorManual.textProperty().addListener((o, a, v) -> atualizarPreviewValor());
+    }
+
+    private void atualizarPreviewCodigo() {
+        if (checkCodigoManual.isSelected()) {
+            String codigo = campoCodigo.getText().trim();
+            previewCodigo.setText(codigo.isBlank() ? "—" : codigo);
+        } else {
+            previewCodigo.setText(produtoService.gerarProximoCodigo());
+        }
     }
 
     private void atualizarPreviewValor() {
@@ -193,8 +222,19 @@ public class CadastrarProdutoUnificadoController {
 
     @FXML
     public void salvar() {
-        if (campoCodigo.getText().isBlank()) { setStatus("Informe o código do produto.", true); return; }
-        if (campoNome.getText().isBlank())   { setStatus("Informe o nome do produto.", true); return; }
+        if (checkCodigoManual.isSelected() && campoCodigo.getText().isBlank()) {
+            setStatus("Informe o código do produto.", true);
+            return;
+        }
+
+        if (campoNome.getText().isBlank()) {
+            setStatus("Informe o nome do produto.", true);
+            return;
+        }
+
+        String codigo = checkCodigoManual.isSelected()
+                ? campoCodigo.getText().trim()
+                : null;
 
         Integer qtdEstoque;
         try {
@@ -227,7 +267,7 @@ public class CadastrarProdutoUnificadoController {
 
         try {
             Produto salvo = produtoService.cadastrarComMateriais(
-                    campoCodigo.getText().trim(), campoNome.getText().trim(),
+                    codigo, campoNome.getText().trim(),
                     campoDescricao.getText().trim(), TipoProduto.PRE_PRONTO,
                     qtdEstoque, null, null, manual, valorManual, itens);
             setStatus("", false);
@@ -269,6 +309,7 @@ public class CadastrarProdutoUnificadoController {
         previewDescricao.setText("Sem descricao.");
         previewMateriais.getChildren().clear();
         labelStatus.setText("");
+        atualizarPreviewCodigo();
     }
 
     // ── Utilitários ────────────────────────────────────────────────────────
