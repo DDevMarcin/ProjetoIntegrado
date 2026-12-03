@@ -45,7 +45,7 @@ public class ItemEncomenda {
     private Long idProduto;
 
     @Column(name = "quantidade_produto")
-    private Integer quantidadeProduto;
+    private Integer quantidadeProduto = 0;
 
     @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true,
             fetch = FetchType.EAGER)

@@ -55,8 +55,9 @@
                         <HBox spacing="16">
                             <VBox spacing="6" HBox.hgrow="ALWAYS">
                                 <Label styleClass="form-label-required" text="Tipo de Material *"/>
-                                <TextField fx:id="campoTipo"
-                                           promptText="Ex.: Miçanga, Fio, Medalha"
+                                <ComboBox fx:id="campoTipo"
+                                           promptText="Selecione o tipo"
+                                           maxWidth="Infinity"
                                            styleClass="form-field"/>
                             </VBox>
                             <VBox spacing="6" prefWidth="150">
@@ -72,13 +73,16 @@
                             <Label styleClass="form-label" text="Quantidade em Estoque"/>
                             <HBox spacing="8" alignment="CENTER_LEFT">
                                 <TextField fx:id="campoQuantidade"
-                                           promptText="Ex.: 100"
-                                           prefWidth="140"
-                                           styleClass="form-field"/>
+                                        promptText="Ex.: 100"
+                                        prefWidth="140"
+                                        styleClass="form-field"/>
+
                                 <TextField fx:id="campoUnidade"
-                                           promptText="Unidade (ex.: un, m, g, kg)"
-                                           HBox.hgrow="ALWAYS"
-                                           styleClass="form-field"/>
+                                        promptText="Un."
+                                        editable="false"
+                                        prefWidth="65"
+                                        maxWidth="65"
+                                        styleClass="form-field"/>
                             </HBox>
                         </VBox>
 
