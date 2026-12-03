@@ -122,7 +122,7 @@ public class ProdutosController {
     // ── Dados ──────────────────────────────────────────────────────────────
 
     private void carregarProdutos() {
-        todosProdutos = produtoService.listarTodos();
+        todosProdutos = produtoService.listarEstoque();  // só PRE_PRONTO
         filtrar(campoBusca.getText());
     }
 
@@ -238,26 +238,13 @@ public class ProdutosController {
     // ── Handlers botões criar ──────────────────────────────────────────────
 
     @FXML
-    public void abrirFormPrePronto() {
+    public void abrirFormCadastro() {
         javafx.scene.Scene scene = tabelaProdutos.getScene();
         if (scene == null) return;
-
         javafx.scene.Node sp = scene.lookup("#contentArea");
         if (sp instanceof javafx.scene.layout.StackPane stackPane
                 && stackPane.getUserData() instanceof MainLayoutController main) {
-            main.navCadastrarPrePronto();
-        }
-    }
-
-    @FXML
-    public void abrirFormPersonalizado() {
-        javafx.scene.Scene scene = tabelaProdutos.getScene();
-        if (scene == null) return;
-
-        javafx.scene.Node sp = scene.lookup("#contentArea");
-        if (sp instanceof javafx.scene.layout.StackPane stackPane
-                && stackPane.getUserData() instanceof MainLayoutController main) {
-            main.navCadastrarPersonalizado();
+            main.navCadastrarProduto();
         }
     }
 
@@ -430,6 +417,39 @@ public class ProdutosController {
         if (sp instanceof javafx.scene.layout.StackPane stackPane
                 && stackPane.getUserData() instanceof MainLayoutController main) {
             main.navEditarProduto(selecionado);
+        }
+    }
+
+    @FXML
+    public void adicionarUnidadeEstoque() {
+        Produto selecionado = tabelaProdutos
+                .getSelectionModel()
+                .getSelectedItem();
+
+        if (selecionado == null) return;
+
+        try {
+            Produto atualizado = produtoService
+                    .adicionarUmaUnidadeEstoque(
+                        selecionado.getIdProduto()
+                    );
+
+            carregarProdutos();
+
+            tabelaProdutos.getItems().stream()
+                    .filter(p -> p.getIdProduto()
+                            .equals(atualizado.getIdProduto()))
+                    .findFirst()
+                    .ifPresent(p ->
+                        tabelaProdutos.getSelectionModel().select(p)
+                    );
+
+        } catch (Exception e) {
+            Alert alerta = new Alert(Alert.AlertType.ERROR);
+            alerta.setTitle("Erro");
+            alerta.setHeaderText("Não foi possível atualizar o estoque");
+            alerta.setContentText(e.getMessage());
+            alerta.showAndWait();
         }
     }
 

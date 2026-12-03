@@ -26,11 +26,8 @@
                            prefWidth="300"
                            styleClass="busca-field"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="+ Pré-pronto"
-                        onAction="#abrirFormPrePronto"
-                        styleClass="btn-criar"/>
-                <Button text="+ Personalizado"
-                        onAction="#abrirFormPersonalizado"
+                <Button text="+ Produto"
+                        onAction="#abrirFormCadastro"
                         styleClass="btn-criar"/>
             </HBox>
 
@@ -44,7 +41,7 @@
             <!-- Coluna esquerda: card da tabela -->
             <VBox spacing="0" styleClass="card-tabela" HBox.hgrow="ALWAYS">
 
-                <Label text="Produtos disponíveis" styleClass="card-titulo"/>
+                <Label text="Produtos disponíveis" textAlignment="CENTER" styleClass="card-titulo"/>
 
                 <TableView fx:id="tabelaProdutos"
                            VBox.vgrow="ALWAYS"
@@ -153,6 +150,17 @@
                                     onAction="#editarProduto"
                                     styleClass="btn-editar"/>
                         </HBox>
+
+                        <Button text="+ Adicionar 1 unidade ao estoque"
+                        onAction="#adicionarUnidadeEstoque"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #D31946;
+                            -fx-text-fill: white;
+                            -fx-font-size: 15px;
+                            -fx-font-weight: bold;
+                            -fx-background-radius: 20;
+                            -fx-padding: 12 16;
+                            -fx-cursor: hand;"/>
 
                     </VBox>
                 </content>

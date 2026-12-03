@@ -13,16 +13,18 @@
             style="-fx-background-color: #FFF0F5;">
 
     <!-- ===== SIDEBAR ===== -->
-    <left>
+  <left>
+    <HBox spacing="0">
+
         <VBox fx:id="sidebar"
               prefWidth="300"
               minWidth="300"
               spacing="0"
-              style="-fx-background-color: #FFE6EF; -fx-border-color: transparent #8F031E transparent transparent; -fx-border-width: 0 1.5 0 0;">
+              style="-fx-background-color: #FFE6EF; -fx-border-color: transparent #8F031E transparent transparent; -fx-border-width: 0 1 0 0;">
 
-            <!-- Área do logo -->
             <VBox alignment="CENTER"
                   style="-fx-padding: 24 16 20 16;">
+
                 <ImageView fx:id="logoImageView"
                            fitWidth="219"
                            fitHeight="217"
@@ -30,7 +32,6 @@
                            pickOnBounds="true"/>
             </VBox>
 
-            <!-- Itens de navegação -->
             <VBox fx:id="navContainer"
                   spacing="4"
                   style="-fx-padding: 0 12 0 12;">
@@ -68,12 +69,19 @@
             </VBox>
 
         </VBox>
-    </left>
+
+        <Region minWidth="1.5"
+                prefWidth="1.5"
+                maxWidth="1.5"
+                style="-fx-background-color: #8F031E;"/>
+
+    </HBox>
+</left>
 
     <!-- ===== ÁREA DE CONTEÚDO ===== -->
     <center>
         <StackPane fx:id="contentArea"
-                   style="-fx-background-color: #FFF8FB;"/>
+                   style="-fx-background-color: #FFF8FB; -fx-background-insets: 0;"/>
     </center>
 
 </BorderPane>
